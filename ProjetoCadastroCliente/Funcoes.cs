@@ -1,0 +1,57 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+using MySql.Data.MySqlClient;
+using System.Data;
+
+namespace ProjetoCadastroCliente
+{
+    internal class Funcoes
+    {
+        public static bool pergunta(string pergunta)
+        {
+            MessageBox.Show(pergunta, "Projeto C#", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+            bool resposta = MessageBox.Show(pergunta, "Projeto C#", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes;
+            if (resposta == true)
+                return true;
+            else
+               return false;
+            
+
+
+        }
+        public static DataTable BuscaSQL(string comandoSql)
+        {
+            DataTable dt = new DataTable();
+
+            using (MySqlConnection conexao = new MySqlConnection("Server=localhost;Port=3306;Database=baseCliente;User=root;Password="))
+            {
+                conexao.Open();
+
+                using(MySqlCommand cmd = conexao.CreateCommand())
+                {
+                    cmd.CommandText = comandoSql;
+
+                    using (MySqlDataAdapter da = new MySqlDataAdapter(cmd))
+                    {
+                        da.Fill(dt);
+                    }
+                }
+
+               
+            }
+            return dt;
+        }
+
+        public static void CarregarComboBox(ComboBox cb ,string campo,string tabela)
+        {
+            cb.DataSource = Funcoes.BuscaSQL("SELECT DISTINCT "+ campo +" FROM "+ tabela +" WHERE "+ campo +" <> '' ");
+            cb.DisplayMember = campo;
+            cb.SelectedIndex = -1;
+        }
+
+    }
+}
