@@ -20,7 +20,8 @@ namespace ProjetoCadastroCliente
             InitializeComponent();
         }
 
-        string caminhoFotos = AppDomain.CurrentDomain.BaseDirectory + "/Fotos/";
+        //string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CadastroCliente", "Fotos");
+         string pasta = Funcoes.Configuracao.PastaFotos;
 
         private void FrmMenuClientes_Load(object sender, EventArgs e)
         {
@@ -217,13 +218,14 @@ namespace ProjetoCadastroCliente
 
             
 
-            if (File.Exists(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png"))
+            if (File.Exists(Funcoes.CaminhoFotos(pasta,linhas.Cells["id"].Value.ToString())))
             {
                 //linhas.Cells["Foto"].Value = Image.FromFile(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png");
 
-                using (FileStream temp = new FileStream(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png",
-                                                             FileMode.Open,FileAccess.Read))
-                {
+              //Ta certo //using (FileStream temp = new FileStream(Funcoes.CaminhoFotos(pasta, linhas.Cells["id"].Value.ToString()), FileMode.Open, FileAccess.Read))
+                using (FileStream temp = new FileStream(Funcoes.CaminhoFotos(pasta, linhas.Cells["id"].Value.ToString()), FileMode.Open, FileAccess.Read))
+                
+                    {
                     Image img = Image.FromStream(temp);
                     linhas.Cells["Foto"].Value = img;
                 }

@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using System.Windows.Forms;
 using MySql.Data.MySqlClient;
 using System.Data;
+using System.IO;
 
 namespace ProjetoCadastroCliente
 {
@@ -18,8 +19,8 @@ namespace ProjetoCadastroCliente
             if (resposta == true)
                 return true;
             else
-               return false;
-            
+                return false;
+
 
 
         }
@@ -31,7 +32,7 @@ namespace ProjetoCadastroCliente
             {
                 conexao.Open();
 
-                using(MySqlCommand cmd = conexao.CreateCommand())
+                using (MySqlCommand cmd = conexao.CreateCommand())
                 {
                     cmd.CommandText = comandoSql;
 
@@ -41,17 +42,34 @@ namespace ProjetoCadastroCliente
                     }
                 }
 
-               
+
             }
             return dt;
         }
 
-        public static void CarregarComboBox(ComboBox cb ,string campo,string tabela)
+        public static void CarregarComboBox(ComboBox cb, string campo, string tabela)
         {
-            cb.DataSource = Funcoes.BuscaSQL("SELECT DISTINCT "+ campo +" FROM "+ tabela +" WHERE "+ campo +" <> '' ");
+            cb.DataSource = Funcoes.BuscaSQL("SELECT DISTINCT " + campo + " FROM " + tabela + " WHERE " + campo + " <> '' ");
             cb.DisplayMember = campo;
             cb.SelectedIndex = -1;
         }
 
+        public static string CaminhoFotos(string pasta, string id)
+        {
+            if (string.IsNullOrWhiteSpace(id)) 
+                throw new Exception("ID invalido");
+               return Path.Combine(pasta, id + ".png");
+        }
+
+        public static class Configuracao
+        {
+            public static string PastaFotos = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CadastroCliente", "Fotos");
+        }
+            
+            
+
+        
+           
+        
     }
 }

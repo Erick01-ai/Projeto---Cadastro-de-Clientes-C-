@@ -6,6 +6,7 @@ using System.IO;
 using System.Data;
 using System.Net.Http;
 using Newtonsoft.Json;
+using System.Windows.Forms.VisualStyles;
 
 
 
@@ -19,7 +20,8 @@ namespace ProjetoCadastroCliente
         }
 
         string caminho = "Server=localhost;Port=3306;Database=baseCliente;User=root;Password=";
-        string caminhoFotos = AppDomain.CurrentDomain.BaseDirectory + "/Fotos/";
+        string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CadastroCliente", "Fotos");
+        
 
         private void FormCadCliente_KeyDown(object sender, KeyEventArgs e)
         {
@@ -404,23 +406,28 @@ namespace ProjetoCadastroCliente
 
             if (caixa.ShowDialog() == DialogResult.OK)
             {
-                ImgCliente.Image = Image.FromFile(caixa.FileName);
+                Directory.CreateDirectory(pasta);
 
-                File.Copy(caixa.FileName, caminhoFotos + TextId.Text + ".png");
-    
+                string caminhoFotos = Path.Combine(Funcoes.CaminhoFotos(pasta, TextId.Text));
 
+                File.Copy(caixa.FileName, caminhoFotos, true);
+
+                ImgCliente.Image = Image.FromFile(caminhoFotos);
+
+                
             }
         }
 
         private void BtRemoveFoto_Click(object sender, EventArgs e)
         {
+           // string caminhoFotos = Funcoes.CaminhoFotos(pasta, TextId.Text);
 
             if (TextId.Text == "")
             {
                 MessageBox.Show("não tem foto pra remover.", "Cadastro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            if (File.Exists(caminhoFotos + TextId.Text + ".png") == false)
+            if (!File.Exists(Funcoes.CaminhoFotos(pasta,TextId.Text)))
             {
                 MessageBox.Show("não tem foto pra remover.", "Cadastro", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
@@ -432,7 +439,7 @@ namespace ProjetoCadastroCliente
 
             ImgCliente.Image = Properties.Resources._2avatar_2092113_1280;
 
-            File.Delete(caminhoFotos + TextId.Text + ".png");
+            File.Delete(Funcoes.CaminhoFotos(pasta, TextId.Text));
         }
 
         private void FormCadCliente_Load(object sender, EventArgs e)
@@ -496,9 +503,9 @@ namespace ProjetoCadastroCliente
                 CkSituacao.Checked = false;
             }
 
-            if (File.Exists(caminhoFotos + TextId.Text + ".png"))
+            if (File.Exists(Funcoes.CaminhoFotos(pasta, TextId.Text)))
             {
-                ImgCliente.LoadAsync(caminhoFotos + TextId.Text + ".png");
+                ImgCliente.LoadAsync(Funcoes.CaminhoFotos(pasta, TextId.Text));
             }
             else
             {
