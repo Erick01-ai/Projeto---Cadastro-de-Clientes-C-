@@ -20,7 +20,6 @@ namespace ProjetoCadastroCliente
             InitializeComponent();
         }
 
-        //string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CadastroCliente", "Fotos");
          string pasta = Funcoes.Configuracao.PastaFotos;
 
         private void FrmMenuClientes_Load(object sender, EventArgs e)
@@ -49,15 +48,6 @@ namespace ProjetoCadastroCliente
                     linhas.DefaultCellStyle.ForeColor = Color.Red;
                 }
 
-                //if (File.Exists(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png"))
-                //{
-                //    linhas.Cells["Foto"].Value = Image.FromFile(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png");
-                //}
-
-                //else
-                //{
-                //    linhas.Cells["Foto"].Value = Properties.Resources._2avatar_2092113_1280;
-                //}
             }
             dgLista.ClearSelection();
             btEdit.Enabled = false;
@@ -81,7 +71,9 @@ namespace ProjetoCadastroCliente
 
         private void BuscarCliente()
         {
-            dgLista.DataSource = Funcoes.BuscaSQL("SELECT * FROM clientes WHERE 1 " + GerarFiltro());
+            var resultado = GerarFiltro();
+            string sql = "SELECT * FROM clientes WHERE 1 " + resultado.filtro;
+            dgLista.DataSource = Funcoes.BuscaSQL(sql,resultado.parametros);
 
             if((dgLista.RowCount * 30) + 50 > 500){
                 dgLista.Height = 500;
@@ -107,40 +99,47 @@ namespace ProjetoCadastroCliente
             BuscarCliente();
         }
 
-        private string GerarFiltro()
+        private (string filtro, Dictionary<string, object> parametros) GerarFiltro()
         {
             string filtro = "";
+            var parametros = new Dictionary<string, object>();
 
-            if(PesqCod.Text != "")
+            if (PesqCod.Text != "")
             {
-                filtro += " AND id = " + PesqCod.Text;
+                filtro += " AND id = @id";
+                parametros.Add("@id", PesqCod.Text);
             }
 
             if(PesqNome.Text != "")
             {
-                filtro += " AND (nome LIKE '%" + PesqNome.Text + "%' OR documento LIKE '%" + PesqNome.Text + "%')";
+                filtro += " AND (nome LIKE @nome OR documento LIKE @nome)";
+                parametros.Add("@nome", "%" + PesqNome.Text + "%");
             }
 
             if (PesqGenero.Text != "")
             {
-                filtro += $" AND genero = '{PesqGenero.Text}'";
+                filtro += " AND genero = @genero";
+                parametros.Add("@genero", PesqGenero.Text);
             }
 
             if (PesqEstCivil.Text != "")
             {
-                filtro += $" AND estado_civil = '{PesqEstCivil.Text}'";
+                filtro += " AND estado_civil = @estado_civil";
+                parametros.Add("@estado_civil", PesqEstCivil.Text);
             }
             
             if(PesqEndereco.Text != "")
             {
-                string e = PesqEndereco.Text;
-                filtro += $" AND (cep LIKE '%{e}%' OR endereco LIKE '%{e}%' OR bairro LIKE '%{e}%' OR numero LIKE '%{e}%' OR estado LIKE '%{e}%' OR cidade LIKE '%{e}%')";
+                filtro += @" AND (cep LIKE @endereco OR endereco LIKE @endereco OR bairro LIKE @endereco OR 
+                                  numero LIKE @endereco OR estado LIKE @endereco OR cidade LIKE @endereco)";
+                parametros.Add("@endereco", "%" + PesqEndereco.Text + "%");
             }
 
             try
             {
                 DateTime data = Convert.ToDateTime(PesqNasc.Text);
-                filtro += $" AND nascimento = '{data.ToString("yyyy-MM-dd")}'";
+                filtro += " AND nascimento = @data";
+                parametros.Add("@data", data);
             }
             catch (Exception)
             {
@@ -150,13 +149,15 @@ namespace ProjetoCadastroCliente
 
             if(PesqAtivo.Checked == true)
             {
-                filtro += " AND situacao = 'Ativo'";
+                filtro += " AND situacao = @situacao";
+                parametros.Add("@situacao", "Ativo");
             } else if (PesqCancelado.Checked == true)
             {
-                filtro += " AND situacao = 'Cancelado'";
+                filtro += " AND situacao = @situacao";
+                parametros.Add("@situacao", "Cancelado");
             }
 
-            return filtro;
+            return (filtro, parametros);
 
         }
 
@@ -220,12 +221,8 @@ namespace ProjetoCadastroCliente
 
             if (File.Exists(Funcoes.CaminhoFotos(pasta,linhas.Cells["id"].Value.ToString())))
             {
-                //linhas.Cells["Foto"].Value = Image.FromFile(caminhoFotos + linhas.Cells["id"].Value.ToString() + ".png");
-
-              //Ta certo //using (FileStream temp = new FileStream(Funcoes.CaminhoFotos(pasta, linhas.Cells["id"].Value.ToString()), FileMode.Open, FileAccess.Read))
                 using (FileStream temp = new FileStream(Funcoes.CaminhoFotos(pasta, linhas.Cells["id"].Value.ToString()), FileMode.Open, FileAccess.Read))
-                
-                    {
+                {
                     Image img = Image.FromStream(temp);
                     linhas.Cells["Foto"].Value = img;
                 }

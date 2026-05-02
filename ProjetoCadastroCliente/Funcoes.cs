@@ -24,7 +24,8 @@ namespace ProjetoCadastroCliente
 
 
         }
-        public static DataTable BuscaSQL(string comandoSql)
+       //Testando tratamento de exceção
+        public static DataTable BuscaSQL(string comandoSql,Dictionary<string, object> parametros)
         {
             DataTable dt = new DataTable();
 
@@ -34,6 +35,13 @@ namespace ProjetoCadastroCliente
 
                 using (MySqlCommand cmd = conexao.CreateCommand())
                 {
+                    if(parametros != null)
+                    {
+                        foreach(var parametro in parametros)
+                        {
+                            cmd.Parameters.AddWithValue(parametro.Key, parametro.Value);
+                        }
+                    }
                     cmd.CommandText = comandoSql;
 
                     using (MySqlDataAdapter da = new MySqlDataAdapter(cmd))
@@ -49,7 +57,12 @@ namespace ProjetoCadastroCliente
 
         public static void CarregarComboBox(ComboBox cb, string campo, string tabela)
         {
-            cb.DataSource = Funcoes.BuscaSQL("SELECT DISTINCT " + campo + " FROM " + tabela + " WHERE " + campo + " <> '' ");
+            string sql = $"SELECT DISTINCT {campo} FROM {tabela} WHERE {campo} <> @vazio";
+
+            var parametros = new Dictionary<string, object>();
+            parametros.Add("@vazio", string.Empty);
+
+            cb.DataSource = Funcoes.BuscaSQL(sql, parametros);
             cb.DisplayMember = campo;
             cb.SelectedIndex = -1;
         }

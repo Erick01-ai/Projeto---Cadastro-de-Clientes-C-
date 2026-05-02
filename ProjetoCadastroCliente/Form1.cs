@@ -7,6 +7,7 @@ using System.Data;
 using System.Net.Http;
 using Newtonsoft.Json;
 using System.Windows.Forms.VisualStyles;
+using System.Collections.Generic;
 
 
 
@@ -20,8 +21,8 @@ namespace ProjetoCadastroCliente
         }
 
         string caminho = "Server=localhost;Port=3306;Database=baseCliente;User=root;Password=";
-        string pasta = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "CadastroCliente", "Fotos");
         
+        string pasta = Funcoes.Configuracao.PastaFotos;
 
         private void FormCadCliente_KeyDown(object sender, KeyEventArgs e)
         {
@@ -43,11 +44,18 @@ namespace ProjetoCadastroCliente
                     comando.Connection = conexao;
                     if (TextId.Text == "")
                     {
-                        comando.CommandText = "INSERT INTO clientes (nome, documento, genero, rg, nascimento, estado_civil, celular, estado, cidade, cep, endereco, bairro, numero, email, observacao, situacao) VALUES (@nome, @documento, @genero, @rg, @nascimento,  @estado_civil, @celular, @estado, @cidade, @cep, @endereco, @bairro, @numero, @email, @observacao, @situacao)";
+                        comando.CommandText = "INSERT INTO clientes (nome, documento, genero, rg, nascimento, estado_civil, " +
+                            "celular, estado, cidade, cep, endereco, bairro, numero, email, observacao, situacao) VALUES " +
+                            "(@nome, @documento, @genero, @rg, @nascimento,  @estado_civil, @celular, @estado, @cidade, @cep, " +
+                            "@endereco, @bairro, @numero, @email, @observacao, @situacao)";
                     }
                     else
                     {
-                        comando.CommandText = "UPDATE clientes SET nome = @nome, documento = @documento, genero = @genero, rg = @rg, nascimento = @nascimento, estado_civil = @estado_civil, celular = @celular, estado = @estado, cidade = @cidade, cep = @cep, endereco = @endereco, bairro = @bairro, numero = @numero, email = @email, observacao = @observacao, situacao = @situacao WHERE id = " + TextId.Text;
+                        comando.CommandText = "UPDATE clientes SET nome = @nome, documento = @documento," +
+                            " genero = @genero, rg = @rg, nascimento = @nascimento, estado_civil = @estado_civil, celular = @celular, " +
+                            "estado = @estado, cidade = @cidade, cep = @cep, endereco = @endereco, bairro = @bairro, numero = @numero, email = @email, " +
+                            "observacao = @observacao, situacao = @situacao WHERE id = @id";
+                        comando.Parameters.AddWithValue("@id", int.Parse(TextId.Text));
                     }
 
 
@@ -454,8 +462,12 @@ namespace ProjetoCadastroCliente
                 return;
 
             BtSalvar.Text = "Atualizar";
+            string sql = "SELECT * FROM clientes WHERE ID = @id";
 
-            DataTable dt = Funcoes.BuscaSQL("SELECT * FROM clientes WHERE ID = " + TextId.Text);
+            var parametros = new Dictionary<string, object>();
+            parametros.Add("@id", TextId.Text);
+
+            DataTable dt = Funcoes.BuscaSQL(sql, parametros);
 
             TextNome.Text = dt.Rows[0]["nome"].ToString();
             TextRg.Text = dt.Rows[0]["rg"].ToString();
